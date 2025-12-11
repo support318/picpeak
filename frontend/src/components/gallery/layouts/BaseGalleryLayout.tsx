@@ -28,6 +28,8 @@ export interface BaseGalleryLayoutProps {
     allowComments?: boolean;
     requireNameEmail?: boolean;
   };
+  // Hero photo for layouts that support a splash screen
+  heroPhotoOverride?: Photo | null;
 }
 
 export abstract class BaseGalleryLayout<T extends BaseGalleryLayoutProps = BaseGalleryLayoutProps> extends React.Component<T> {

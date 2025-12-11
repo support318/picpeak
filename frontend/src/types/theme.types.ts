@@ -80,6 +80,27 @@ export interface EventTheme {
 // Preset theme definitions
 export const GALLERY_THEME_PRESETS: Record<string, EventTheme> = {
   default: {
+    name: 'Modern Masonry',
+    description: 'Full-width masonry layout with 3 columns',
+    config: {
+      primaryColor: '#5C8762',
+      accentColor: '#22c55e',
+      backgroundColor: '#fafafa',
+      textColor: '#171717',
+      borderRadius: 'md',
+      galleryLayout: 'masonry',
+      gallerySettings: {
+        spacing: 'normal',
+        photoAnimation: 'fade',
+        masonryGutter: 12
+      },
+      headerStyle: 'standard',
+      footerStyle: 'standard'
+    },
+    isPreset: true
+  },
+
+  classicGrid: {
     name: 'Classic Grid',
     description: 'Clean and organized grid layout',
     config: {
@@ -125,9 +146,9 @@ export const GALLERY_THEME_PRESETS: Record<string, EventTheme> = {
     isPreset: true
   },
   
-  modernMasonry: {
-    name: 'Modern Masonry',
-    description: 'Pinterest-style dynamic layout',
+  blueMasonry: {
+    name: 'Blue Masonry',
+    description: 'Pinterest-style layout with blue accent',
     config: {
       primaryColor: '#3b82f6',
       accentColor: '#1e40af',
@@ -139,7 +160,7 @@ export const GALLERY_THEME_PRESETS: Record<string, EventTheme> = {
       gallerySettings: {
         spacing: 'tight',
         photoAnimation: 'fade',
-        masonryGutter: 16
+        masonryGutter: 12
       },
       headerStyle: 'minimal',
       footerStyle: 'minimal',

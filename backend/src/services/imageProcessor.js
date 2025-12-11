@@ -287,4 +287,25 @@ async function generateVideoPlaceholder(originalFilename, options = {}) {
   }
 }
 
-module.exports = { generateThumbnail, isThumbnailValid, ensureThumbnail, generateVideoPlaceholder };
+/**
+ * Extract image dimensions from a file
+ * @param {string} imagePath - Path to the image file
+ * @returns {Promise<{width: number, height: number} | null>} - Image dimensions or null if extraction fails
+ */
+async function getImageDimensions(imagePath) {
+  try {
+    const metadata = await sharp(imagePath).metadata();
+    if (metadata.width && metadata.height) {
+      return {
+        width: metadata.width,
+        height: metadata.height
+      };
+    }
+    return null;
+  } catch (error) {
+    logger.error(`Failed to extract dimensions for ${imagePath}: ${error.message}`);
+    return null;
+  }
+}
+
+module.exports = { generateThumbnail, isThumbnailValid, ensureThumbnail, generateVideoPlaceholder, getImageDimensions };

@@ -80,6 +80,11 @@ export const AuthenticatedImage: React.FC<AuthenticatedImageProps> = ({
   const [error, setError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Check if URL is external (CDN or other external source)
+  const isExternalUrl = (url: string): boolean => {
+    return url.startsWith('http://') || url.startsWith('https://');
+  };
+
   useEffect(() => {
     let aborted = false;
     const objectUrls: string[] = [];
@@ -87,6 +92,13 @@ export const AuthenticatedImage: React.FC<AuthenticatedImageProps> = ({
     // Determine which token to use based on context
     if (!src) {
       setImageSrc(fallbackSrc || '');
+      setIsLoading(false);
+      return;
+    }
+
+    // For external URLs (like CDN), use them directly without fetching
+    if (isExternalUrl(src)) {
+      setImageSrc(src);
       setIsLoading(false);
       return;
     }
@@ -149,6 +161,14 @@ export const AuthenticatedImage: React.FC<AuthenticatedImageProps> = ({
       } catch (err) {
         setIsLoading(false);
         if (fallbackSrc && fallbackSrc !== src) {
+          // If fallback is external, use it directly
+          if (isExternalUrl(fallbackSrc)) {
+            if (!aborted) {
+              setImageSrc(fallbackSrc);
+              setError(false);
+            }
+            return;
+          }
           try {
             const fallbackUrl = await fetchWithAuth(fallbackSrc);
             if (!aborted) {

@@ -4,7 +4,7 @@ const path = require('path');
 const fs = require('fs').promises;
 const { db, logActivity } = require('../database/db');
 const { adminAuth } = require('../middleware/auth');
-const { generateThumbnail, ensureThumbnail } = require('../services/imageProcessor');
+const { generateThumbnail, ensureThumbnail, getImageDimensions } = require('../services/imageProcessor');
 const { generatePhotoFilename } = require('../utils/filenameSanitizer');
 const { escapeLikePattern } = require('../utils/sqlSecurity');
 const { validateUploadedFiles } = require('../middleware/uploadValidation');
@@ -300,20 +300,32 @@ router.post('/:eventId/upload', adminAuth, uploadTimeout(600000), async (req, re
                 throw new Error(`File size mismatch after move: expected ${operation.photoData.size_bytes}, got ${finalStats.size}`);
               }
               
-              // Generate thumbnail with final path
+              // Generate thumbnail and extract dimensions with final path
               let thumbnailPath = null;
+              let imageDimensions = null;
               try {
+                // Extract image dimensions for masonry layout
+                imageDimensions = await getImageDimensions(operation.finalPath);
+
                 thumbnailPath = await generateThumbnail(operation.finalPath);
-                
-                // Update the database with thumbnail path
-                if (thumbnailPath && insertedIds[idx]) {
+
+                // Update the database with thumbnail path and dimensions
+                if (insertedIds[idx]) {
                   const photoId = insertedIds[idx]?.id || insertedIds[idx];
-                  await db('photos')
-                    .where({ id: photoId })
-                    .update({ thumbnail_path: thumbnailPath });
+                  const updateData = {};
+                  if (thumbnailPath) updateData.thumbnail_path = thumbnailPath;
+                  if (imageDimensions) {
+                    updateData.width = imageDimensions.width;
+                    updateData.height = imageDimensions.height;
+                  }
+                  if (Object.keys(updateData).length > 0) {
+                    await db('photos')
+                      .where({ id: photoId })
+                      .update(updateData);
+                  }
                 }
               } catch (thumbError) {
-                console.error(`Thumbnail generation failed for ${operation.filename}:`, thumbError.message);
+                console.error(`Thumbnail/dimension extraction failed for ${operation.filename}:`, thumbError.message);
               }
               
               // Add to successful uploads
