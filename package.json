@@ -9,7 +9,7 @@
   },
   "devDependencies": {
     "puppeteer": "^24.17.0",
-    "@playwright/test": "^1.48.2"
+    "@playwright/test": "^1.59.0"
   },
   "overrides": {
     "prebuild-install": {
